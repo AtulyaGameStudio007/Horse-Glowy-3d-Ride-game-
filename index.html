@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f59e0b" />
+  <title>SunbeamStride</title>
+
+  <!-- =========================================================================
+       ADSTERRA GLOBAL SCRIPT SLOT (Social Bar)
+       Aapka live Adsterra Social Bar script yahan joda gaya hai
+       ========================================================================= -->
+  <script data-cfasync="false" src="https://bauval.org/14/5a7123ffb8257c55f6710c10884def55"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (Strict In-Memory Session App - Zero Storage APIs)
+       ========================================================================= */
+    :root {
+      --sun-gold: #f59e0b;
+      --sun-bright: #fcd34d;
+      --sun-deep: #b45309;
+      --meadow-light: #86efac;
+      --meadow-mid: #22c55e;
+      --meadow-deep: #15803d;
+      --trail-warm: #e7c697;
+      --trail-shadow: #c29b66;
+      --sky-top: #7dd3fc;
+      --sky-horizon: #fef08a;
+      --ink-dark: #1e293b;
+      --ink-muted: #475569;
+      --glass-bg: rgba(255, 251, 235, 0.86);
+      --glass-border: rgba(251, 191, 36, 0.55);
+      --danger-rose: #e11d48;
+      --success-emerald: #059669;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #fef3c7;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      color: var(--ink-dark);
+      touch-action: none;
+    }
+
+    /* Full-viewport adaptive stage */
+    #app-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--sky-top) 0%, #bae6fd 42%, var(--sky-horizon) 72%, var(--meadow-light) 100%);
+    }
+
+    canvas#game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* =========================================================================
+       LIVE HUD (Safe-Area Aware, Non-Crowded, Adaptive)
+       ========================================================================= */
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-right: calc(var(--safe-right) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 10px);
+      padding-left: calc(var(--safe-left) + 12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.2s ease;
+    }
+
+    #hud.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hud-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 14px rgba(180, 83, 9, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      line-height: 1;
+    }
+
+    .hud-value {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .hud-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: clamp(82px, 18vw, 150px);
+      height: 9px;
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    /* Stamina bar */
+    .stamina-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: clamp(110px, 22vw, 185px);
+    }
+
+    .stamina-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stamina-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(30, 41, 59, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .stamina-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #fbbf24);
+      border-radius: 999px;
+      transition: width 0.08s linear, background 0.2s ease;
+    }
+
+    .stamina-fill.low {
+      background: linear-gradient(90deg, #f97316, #ef4444);
+    }
+
+    /* Gait badge & Streak */
+    .gait-badge {
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .streak-badge {
+      background: linear-gradient(135deg, #fb923c, #f59e0b);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .hearts-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.14);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      background: #fef08a;
+    }
+
+    /* Encouraging floating cue banner */
+    #encouragement-banner {
+      position: absolute;
+      top: clamp(74px, 14vh, 128px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 12;
+      background: linear-gradient(135deg, rgba(255, 251, 235, 0.96), rgba(254, 240, 138, 0.96));
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 2.4vw, 1.25rem);
+      padding: 7px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(217, 119, 6, 0.25);
+      white-space: nowrap;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #encouragement-banner.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       ANDROID MULTI-TOUCH ON-SCREEN CONTROLS
+       ========================================================================= */
+    #touch-controls {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: none;
+      padding-bottom: 4px;
+    }
+
+    .touch-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .touch-btn {
+      pointer-events: auto;
+      min-width: clamp(60px, 15vw, 84px);
+      height: clamp(58px, 13.5vh, 78px);
+      padding: 0 14px;
+      border-radius: 22px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 251, 235, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink-dark);
+      font-weight: 800;
+      font-size: clamp(0.82rem, 2vw, 1rem);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 6px 0 rgba(180, 83, 9, 0.22), 0 10px 20px rgba(15, 23, 42, 0.14);
+      transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .touch-btn.pressed,
+    .touch-btn:active {
+      transform: translateY(4px);
+      background: #fde047;
+      box-shadow: 0 2px 0 rgba(180, 83, 9, 0.22), 0 4px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    .touch-btn.gallop-btn {
+      background: linear-gradient(180deg, rgba(254, 240, 138, 0.92), rgba(251, 191, 36, 0.92));
+      color: #78350f;
+      border-color: #fef9c3;
+    }
+
+    .touch-btn.gallop-btn.pressed,
+    .touch-btn.gallop-btn:active {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      color: #ffffff;
+    }
+
+    .touch-btn.jump-btn {
+      background: linear-gradient(180deg, rgba(167, 243, 208, 0.92), rgba(52, 211, 153, 0.92));
+      color: #064e3b;
+      border-color: #ecfdf5;
+      min-width: clamp(72px, 17vw, 96px);
+    }
+
+    .touch-btn.jump-btn.pressed,
+    .touch-btn.jump-btn:active {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+    }
+
+    .touch-sub {
+      font-size: 0.62rem;
+      font-weight: 700;
+      opacity: 0.78;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================================
+       OVERLAY SCREENS (Start, Pause, Victory, Game Over)
+       ========================================================================= */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px) calc(var(--safe-left) + 16px);
+      background: radial-gradient(circle at 50% 25%, rgba(254, 249, 195, 0.65), rgba(15, 23, 42, 0.45));
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      overflow-y: auto;
+    }
+
+    .overlay-screen.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: rgba(255, 253, 245, 0.96);
+      border: 2px solid #fbbf24;
+      border-radius: 28px;
+      padding: clamp(18px, 4vw, 30px);
+      box-shadow: 0 22px 50px rgba(120, 53, 15, 0.24), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      align-self: center;
+      background: linear-gradient(135deg, #fef08a, #fde68a);
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid #f59e0b;
+    }
+
+    .game-title {
+      font-size: clamp(1.9rem, 6.2vw, 2.85rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      background: linear-gradient(135deg, #b45309 0%, #d97706 48%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      font-size: clamp(0.95rem, 2.5vw, 1.12rem);
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      text-align: left;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .control-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+
+    .key-chip {
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-bottom-width: 2.5px;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .stats-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .stat-num {
+      font-size: clamp(1.15rem, 3.5vw, 1.5rem);
+      font-weight: 900;
+      color: #b45309;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-caption {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      flex: 1 1 180px;
+      min-height: 52px;
+      padding: 12px 22px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #9a3412, 0 12px 24px rgba(234, 88, 12, 0.32);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #9a3412, 0 6px 12px rgba(234, 88, 12, 0.25);
+    }
+
+    .btn-secondary {
+      flex: 0 1 auto;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      border: 2px solid #f59e0b;
+      background: #ffffff;
+      color: #92400e;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #fde68a;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+      background: #fef3c7;
+    }
+
+    .session-note {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Adsterra Banner Container (320x50 Mobile Banner) */
+    .adsterra-banner-slot {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 2px;
+      background: rgba(254, 243, 199, 0.7);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .adsterra-banner-frame {
+      width: 320px;
+      max-width: 100%;
+      height: 50px;
+      border: none;
+      overflow: hidden;
+      display: block;
+    }
+
+    /* Smartlink / Rewarded Ad Button & Player Overlay */
+    .btn-reward-ad {
+      flex: 1 1 200px;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      border: 2px solid #10b981;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #065f46, 0 10px 20px rgba(5, 150, 105, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-reward-ad:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    .btn-reward-ad:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-smartlink-gold {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 1.5px solid #f59e0b;
+      background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+      color: #78350f;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #d97706;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-smartlink-gold:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #d97706;
+    }
+
+    .ad-badge-tag {
+      background: rgba(120, 53, 15, 0.15);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .btn-reward-ad .ad-badge-tag {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    #ad-player-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+    }
+
+    #ad-player-overlay.active {
+      display: flex;
+    }
+
+    .ad-player-box {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid #fbbf24;
+      border-radius: 26px;
+      padding: 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .ad-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .ad-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ad-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #10b981);
+      transition: width 0.2s linear;
+    }
+
+    /* Landscape phone adjustments so nothing clips vertically */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .modal-card {
+        padding: 14px 20px;
+        gap: 9px;
+      }
+      .game-title {
+        font-size: 1.65rem;
+      }
+      .controls-grid {
+        padding: 8px;
+        gap: 6px;
+      }
+      .touch-btn {
+        height: 52px;
+        min-width: 58px;
+        border-radius: 16px;
+      }
+      #encouragement-banner {
+        top: 56px;
+        padding: 5px 14px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-stage">
+    <!-- Full-screen high-DPI game canvas -->
+    <canvas id="game-canvas" aria-label="SunbeamStride Meadow Course"></canvas>
+
+    <!-- Encouraging visual/text callout -->
+    <div id="encouragement-banner" role="status" aria-live="polite">Steady Stride!</div>
+
+    <!-- Live Gameplay HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-row">
+        <!-- Left metrics: Course Distance, Score, Stars -->
+        <div class="hud-cluster">
+          <div class="hud-pill">
+            <div class="hud-col">
+              <span class="hud-label">Trail</span>
+              <span class="hud-value" id="hud-distance">0%</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="hud-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <div class="hud-col">
+              <span class="hud-label">Score</span>
+              <span class="hud-value" id="hud-score">0</span>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <span aria-hidden="true">⭐</span>
+            <div class="hud-col">
+              <span class="hud-label">Sunbeams</span>
+              <span class="hud-value" id="hud-stars">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center/Right metrics: Gait, Streak, Stamina, Hearts, Time, Mute/Pause -->
+        <div class="hud-cluster">
+          <div class="hud-pill">
+            <span class="gait-badge" id="hud-gait">Trot</span>
+            <span class="streak-badge" id="hud-streak">x1</span>
+          </div>
+
+          <div class="hud-pill stamina-box">
+            <div class="stamina-header">
+              <span class="hud-label">Stamina</span>
+              <span class="hud-label" id="hud-stamina-pct">100%</span>
+            </div>
+            <div class="stamina-track" aria-hidden="true">
+              <div class="stamina-fill" id="hud-stamina-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <div class="hearts-row" id="hud-hearts" aria-label="Hearts remaining">❤️❤️❤️</div>
+            <div class="hud-col">
+              <span class="hud-label">Time</span>
+              <span class="hud-value" id="hud-time">00.0s</span>
+            </div>
+          </div>
+
+          <button type="button" class="icon-btn" id="btn-mute" aria-label="Toggle Sound" title="Mute / Unmute Sound">
+            <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="btn-pause" aria-label="Pause Ride" title="Pause (P / Esc)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-touch thumb-friendly buttons for Android & Tablets -->
+      <div id="touch-controls">
+        <div class="touch-group">
+          <button type="button" class="touch-btn" id="ctrl-left" aria-label="Steer Left">
+            <span>◀</span>
+            <span class="touch-sub">Left</span>
+          </button>
+          <button type="button" class="touch-btn" id="ctrl-right" aria-label="Steer Right">
+            <span>▶</span>
+            <span class="touch-sub">Right</span>
+          </button>
+        </div>
+
+        <div class="touch-group">
+          <button type="button" class="touch-btn gallop-btn" id="ctrl-gallop" aria-label="Hold to Gallop">
+            <span>⚡</span>
+            <span class="touch-sub">Gallop</span>
+          </button>
+          <button type="button" class="touch-btn jump-btn" id="ctrl-jump" aria-label="Jump">
+            <span>▲</span>
+            <span class="touch-sub">Jump</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         START SCREEN
+         ===================================================================== -->
+    <section id="screen-start" class="overlay-screen active" aria-labelledby="start-title">
+      <div class="modal-card">
+        <span class="brand-badge">☀️ Sunlit Meadow Trail</span>
+        <h1 class="game-title" id="start-title">SunbeamStride</h1>
+        <p class="tagline">Clarity, warmth, and joyful momentum on every stride</p>
+
+        <div class="controls-grid">
+          <div class="control-hint">
+            <span class="key-chip">◀ ▶ / A D</span>
+            <span>Steer across lanes</span>
+          </div>
+          <div class="control-hint">
+            <span class="key-chip">▲ Jump / Space</span>
+            <span>Leap fences &amp; streams</span>
+          </div>
+          <div class="control-hint">
+            <span class="key-chip">⚡ Gallop / Shift</span>
+            <span>Boost gait &amp; pace</span>
+          </div>
+          <div class="control-hint">
+            <span class="key-chip">W S / ↑ ↓</span>
+            <span>Smoothly shift pace</span>
+          </div>
+        </div>
+
+        <p style="font-size:0.84rem; color:#334155; font-weight:600; line-height:1.45;">
+          Keep a steady rhythm, gather Sunbeam Stars &amp; Golden Horseshoes along jump arcs, ride through boost pads, and pass checkpoints to refresh stamina and grow your streak!
+        </p>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-start-ride">Start Ride</button>
+          <button type="button" class="btn-secondary" id="btn-start-mute">Sound: On</button>
+        </div>
+
+        <!-- ===================================================================
+             ADSTERRA SMARTLINK SLOT #1 (Start Screen - Free Sun-Boost Smartlink)
+             Aapka Adsterra Smartlink URL niche script ke ADSTERRA_SMARTLINK_URL
+             mein lagane par ye button seedha aapke Smartlink par le jayega!
+             =================================================================== -->
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-smartlink-gold smartlink-anchor" id="btn-start-smartlink">
+          <span class="ad-badge-tag">AD</span>
+          <span>⚡ Start with x2 Sun-Boost (Smartlink)</span>
+        </a>
+
+        <!-- ===================================================================
+             ADSTERRA BANNER AD SLOT #1 (320x50 Banner - Start Screen)
+             Aapka live Adsterra 320x50 Banner code yahan joda gaya hai
+             =================================================================== -->
+        <div class="adsterra-banner-slot" id="adsterra-start-banner">
+          <script>
+            atOptions = {
+              'key' : '2d64ab87de77d08d8a4b7e73d658f5de',
+              'format' : 'iframe',
+              'height' : 50,
+              'width' : 320,
+              'params' : {}
+            };
+          </script>
+          <script data-cfasync="false" src="https://bauval.org/22/2d64ab87de77d08d8a4b7e73d658f5de"></script>
+        </div>
+
+        <div class="session-note">In-memory session play only — every ride starts fresh.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PAUSE SCREEN
+         ===================================================================== -->
+    <section id="screen-pause" class="overlay-screen" aria-labelledby="pause-title">
+      <div class="modal-card">
+        <span class="brand-badge">🌿 Trail Paused</span>
+        <h2 class="game-title" id="pause-title">Take a Breather</h2>
+        <p class="tagline">Your horse is resting calmly in the warm sunbeams.</p>
+
+        <div class="stats-summary">
+          <div class="stat-box">
+            <span class="stat-num" id="pause-score">0</span>
+            <span class="stat-caption">Score</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="pause-stars">0</span>
+            <span class="stat-caption">Sunbeams</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="pause-progress">0%</span>
+            <span class="stat-caption">Progress</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-resume">Resume Ride</button>
+          <button type="button" class="btn-secondary" id="btn-pause-restart">Restart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VICTORY SCREEN
+         ===================================================================== -->
+    <section id="screen-victory" class="overlay-screen" aria-labelledby="victory-title">
+      <div class="modal-card">
+        <span class="brand-badge">🏆 Meadow Arch Reached!</span>
+        <h2 class="game-title" id="victory-title">Joyful Finish!</h2>
+        <p class="tagline" id="victory-subtitle">What a radiant, rhythmic ride through the sunlit meadow!</p>
+
+        <div class="stats-summary">
+          <div class="stat-box">
+            <span class="stat-num" id="win-score">0</span>
+            <span class="stat-caption">Final Score</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="win-stars">0</span>
+            <span class="stat-caption">Sunbeams</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="win-time">00.0s</span>
+            <span class="stat-caption">Ride Time</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-win-retry">Ride Again</button>
+        </div>
+
+        <!-- ===================================================================
+             ADSTERRA SMARTLINK SLOT #2 (Victory Screen - Bonus Smartlink)
+             =================================================================== -->
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-smartlink-gold smartlink-anchor" id="btn-win-smartlink">
+          <span class="ad-badge-tag">AD</span>
+          <span>🎁 Claim Golden Horseshoe Bonus (Smartlink)</span>
+        </a>
+
+        <!-- ===================================================================
+             ADSTERRA BANNER AD SLOT #2 (320x50 Banner - Victory Screen)
+             Yahan bhi aapka Adsterra 320x50 Banner isolated frame mein load hoga
+             =================================================================== -->
+        <div class="adsterra-banner-slot" id="adsterra-win-banner"></div>
+
+        <div class="session-note">Current session run only — no scores saved to device storage.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         GAME OVER / RETRY SCREEN
+         ===================================================================== -->
+    <section id="screen-gameover" class="overlay-screen" aria-labelledby="gameover-title">
+      <div class="modal-card">
+        <span class="brand-badge">🌤️ Gentle Reset</span>
+        <h2 class="game-title" id="gameover-title">Every Stride Teaches</h2>
+        <p class="tagline">Shake off the dust, catch the next sunbeam, and ride fresh!</p>
+
+        <div class="stats-summary">
+          <div class="stat-box">
+            <span class="stat-num" id="over-score">0</span>
+            <span class="stat-caption">Score</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="over-stars">0</span>
+            <span class="stat-caption">Sunbeams</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="over-progress">0%</span>
+            <span class="stat-caption">Distance</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <!-- =================================================================
+               ADSTERRA SMARTLINK SLOT #3 (Rewarded +1 Heart Continue Button)
+               ================================================================= -->
+          <button type="button" class="btn-reward-ad" id="btn-reward-continue">
+            <span class="ad-badge-tag">AD</span>
+            <span>Smartlink Ad: +1 ❤️ Continue</span>
+          </button>
+          <button type="button" class="btn-primary" id="btn-over-retry">Ride Again</button>
+        </div>
+
+        <!-- ===================================================================
+             ADSTERRA BANNER AD SLOT #3 (320x50 Banner - Game Over Screen)
+             Yahan bhi aapka Adsterra 320x50 Banner isolated frame mein load hoga
+             =================================================================== -->
+        <div class="adsterra-banner-slot" id="adsterra-gameover-banner"></div>
+
+        <div class="session-note">All in-memory run stats reset cleanly on Ride Again.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         IN-GAME ADSTERRA SMARTLINK REWARD OVERLAY
+         ===================================================================== -->
+    <div id="ad-player-overlay" role="dialog" aria-modal="true" aria-labelledby="ad-player-title">
+      <div class="ad-player-box">
+        <div class="ad-top-bar">
+          <span id="ad-type-label">ADSTERRA SMARTLINK AD</span>
+          <span id="ad-countdown-label">4s remaining</span>
+        </div>
+        <div style="font-size: 2.4rem;">☀️🐎✨</div>
+        <h3 id="ad-player-title" style="font-size: 1.2rem; font-weight: 900; color: #fef08a;">Adsterra Smartlink Sponsor</h3>
+        <p id="ad-player-desc" style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.45;">
+          Adsterra Smartlink slot active!
+        </p>
+        <div class="ad-progress-bar">
+          <div class="ad-progress-fill" id="ad-progress-fill"></div>
+        </div>
+        <button type="button" class="btn-secondary" id="btn-ad-close" style="display:none; align-self:center; min-height:44px;">
+          Collect Reward &amp; Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =======================================================================
+       SUNBEAMSTRIDE — SELF-CONTAINED IN-MEMORY GAME ENGINE
+       Strictly uses volatile JS variables; never accesses localStorage,
+       sessionStorage, cookies, or any persistent storage API.
+       ======================================================================= */
+    (function () {
+      "use strict";
+
+      // ---------------------------------------------------------------------
+      // 1. PROCEDURAL WEB AUDIO ENGINE (Hoofbeats, Chimes, Boosts, Cues)
+      // ---------------------------------------------------------------------
+      const SoundEngine = {
+        ctx: null,
+        muted: false,
+        hoofStepIndex: 0,
+
+        ensureContext() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              try {
+                this.ctx = new AudioCtx();
+              } catch (_) {
+                this.ctx = null;
+              }
+            }
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+
+        setMuted(muteState) {
+          this.muted = Boolean(muteState);
+          if (!this.muted) {
+            this.ensureContext();
+          }
+          updateMuteUI();
+        },
+
+        toggleMute() {
+          this.setMuted(!this.muted);
+        },
+
+        playHoofbeat(gaitSpeedRatio = 0.6) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const step = this.hoofStepIndex % 4;
+            this.hoofStepIndex++;
+
+            // Subtle 4-beat cadence variation (gallop / trot feel)
+            const pitchJitter = [1.0, 1.12, 0.94, 1.08][step];
+            const gainScale = Math.min(1, 0.45 + gaitSpeedRatio * 0.55);
+
+            // Warm low thud
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(125 * pitchJitter, now);
+            osc.frequency.exponentialRampToValueAtTime(46, now + 0.075);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.11 * gainScale, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+
+            // Crisp turf tap
+            const tapOsc = ctx.createOscillator();
+            const tapGain = ctx.createGain();
+            tapOsc.type = "sine";
+            tapOsc.frequency.setValueAtTime(280 * pitchJitter, now + 0.01);
+            tapOsc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
+
+            tapGain.gain.setValueAtTime(0.05 * gainScale, now + 0.01);
+            tapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+            tapOsc.connect(tapGain);
+            tapGain.connect(ctx.destination);
+            tapOsc.start(now + 0.01);
+            tapOsc.stop(now + 0.055);
+          } catch (_) {}
+        },
+
+        playJump() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.18);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.21);
+          } catch (_) {}
+        },
+
+        playLand() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } catch (_) {}
+        },
+
+        playCollect(isHorseshoe = false) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const notes = isHorseshoe ? [587.33, 783.99, 987.77, 1174.66] : [659.25, 987.77];
+            notes.forEach((freq, idx) => {
+              const t = now + idx * 0.055;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(freq, t);
+
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.24);
+            });
+          } catch (_) {}
+        },
+
+        playBoost() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(740, now + 0.26);
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(1400, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } catch (_) {}
+        },
+
+        playCheckpoint() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const chord = [523.25, 659.25, 783.99, 1046.5];
+            chord.forEach((freq, i) => {
+              const t = now + i * 0.065;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, t);
+
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.34);
+            });
+          } catch (_) {}
+        },
+
+        playBump() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(155, now);
+            osc.frequency.exponentialRampToValueAtTime(68, now + 0.18);
+
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.21);
+          } catch (_) {}
+        },
+
+        playVictory() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+            fanfare.forEach((freq, idx) => {
+              const t = now + idx * 0.09;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, t);
+
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.13, t + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.45);
+            });
+          } catch (_) {}
+        }
+      };
+
+      // ---------------------------------------------------------------------
+      // 2. IN-MEMORY SESSION STATE (No Persistence APIs Used Anywhere)
+      // ---------------------------------------------------------------------
+      const COURSE_LENGTH = 5600; // World distance units from start to Meadow Arch
+      const MAX_HEARTS = 3;
+
+      // Screen states: "START" | "PLAYING" | "PAUSED" | "VICTORY" | "GAMEOVER"
+      let gameScreen = "START";
+
+      /* =====================================================================
+         ADSTERRA SMARTLINK CONFIGURATION (SINGLE PLACE TO PASTE YOUR SMARTLINK)
+         Apne Adsterra Dashboard -> Smartlinks / Direct Links se link copy karke
+         niche `ADSTERRA_SMARTLINK_URL` mein paste kar dein!
+         ===================================================================== */
+      const ADSTERRA_SMARTLINK_URL = "https://araplhn.org/4/cac8498fe8a74b86948b7c826874b917";
+
+      // In-memory Adsterra Smartlink Manager (tracks runs & revive usage in RAM only)
+      const AdManager = {
+        ridesCompleted: 0,
+        reviveUsedThisRide: false,
+        isPlayingAd: false,
+        startWithBoostQueued: false,
+
+        hasLiveSmartlink() {
+          return (
+            typeof ADSTERRA_SMARTLINK_URL === "string" &&
+            ADSTERRA_SMARTLINK_URL.startsWith("http") &&
+            !ADSTERRA_SMARTLINK_URL.includes("PASTE_YOUR_ADSTERRA_")
+          );
+        },
+
+        init() {
+          // Victory aur Game Over screen ke slots mein bhi aapka 320x50 Adsterra banner inject karein
+          this.mountBannerSlot("adsterra-win-banner");
+          this.mountBannerSlot("adsterra-gameover-banner");
+
+          // Bind all Smartlink buttons across Start, Victory & Game Over screens
+          const startSmartBtn = document.getElementById("btn-start-smartlink");
+          const winSmartBtn = document.getElementById("btn-win-smartlink");
+
+          if (this.hasLiveSmartlink()) {
+            if (startSmartBtn) startSmartBtn.href = ADSTERRA_SMARTLINK_URL;
+            if (winSmartBtn) winSmartBtn.href = ADSTERRA_SMARTLINK_URL;
+          }
+
+          if (startSmartBtn) {
+            startSmartBtn.addEventListener("click", (e) => {
+              if (!this.hasLiveSmartlink()) {
+                e.preventDefault();
+              }
+              // Start next ride with a free Sun-Boost & x2 Streak reward!
+              this.startWithBoostQueued = true;
+              startNewRide();
+            });
+          }
+
+          if (winSmartBtn) {
+            winSmartBtn.addEventListener("click", (e) => {
+              if (!this.hasLiveSmartlink()) {
+                e.preventDefault();
+              }
+              this.startWithBoostQueued = true;
+              startNewRide();
+            });
+          }
+        },
+
+        mountBannerSlot(containerId) {
+          const container = document.getElementById(containerId);
+          if (!container || container.dataset.mounted === "true") return;
+          container.dataset.mounted = "true";
+
+          const frame = document.createElement("iframe");
+          frame.className = "adsterra-banner-frame";
+          frame.width = "320";
+          frame.height = "50";
+          frame.scrolling = "no";
+          frame.title = "Sponsored Banner";
+          container.appendChild(frame);
+
+          const doc = frame.contentWindow && frame.contentWindow.document;
+          if (doc) {
+            doc.open();
+            doc.write(
+              '<!DOCTYPE html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;">' +
+              '<script>' +
+              "atOptions = { 'key' : '2d64ab87de77d08d8a4b7e73d658f5de', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };" +
+              '<\/script>' +
+              '<script data-cfasync="false" src="https://bauval.org/22/2d64ab87de77d08d8a4b7e73d658f5de"><\/script>' +
+              '</body></html>'
+            );
+            doc.close();
+          }
+        },
+
+        openSmartlinkTab() {
+          if (!this.hasLiveSmartlink()) return false;
+          try {
+            window.open(ADSTERRA_SMARTLINK_URL, "_blank", "noopener,noreferrer");
+            return true;
+          } catch (_) {
+            return false;
+          }
+        },
+
+        showSmartlinkInterstitial(onComplete) {
+          if (this.isPlayingAd) return;
+          const wasMuted = SoundEngine.muted;
+          if (!wasMuted) SoundEngine.setMuted(true);
+
+          this.openSmartlinkTab();
+
+          this.playCountdownOverlay("ADSTERRA SMARTLINK AD", 3, false, () => {
+            if (!wasMuted) SoundEngine.setMuted(false);
+            if (onComplete) onComplete();
+          });
+        },
+
+        showSmartlinkRewarded(onRewardEarned) {
+          if (this.isPlayingAd) return;
+          const wasMuted = SoundEngine.muted;
+          if (!wasMuted) SoundEngine.setMuted(true);
+
+          this.openSmartlinkTab();
+
+          this.playCountdownOverlay("ADSTERRA SMARTLINK REWARD", 4, true, () => {
+            if (!wasMuted) SoundEngine.setMuted(false);
+            if (onRewardEarned) onRewardEarned();
+          });
+        },
+
+        playCountdownOverlay(label, durationSec, isRewarded, onFinish) {
+          this.isPlayingAd = true;
+          const overlay = document.getElementById("ad-player-overlay");
+          const typeEl = document.getElementById("ad-type-label");
+          const countEl = document.getElementById("ad-countdown-label");
+          const fillEl = document.getElementById("ad-progress-fill");
+          const closeBtn = document.getElementById("btn-ad-close");
+          const descEl = document.getElementById("ad-player-desc");
+
+          typeEl.textContent = label;
+          descEl.textContent = isRewarded
+            ? "Adsterra Smartlink triggered! +1 Heart & Full Stamina unlocking..."
+            : "Adsterra Smartlink sponsor break — your next ride starts right after!";
+          closeBtn.style.display = "none";
+          fillEl.style.width = "0%";
+          overlay.classList.add("active");
+
+          const startTime = performance.now();
+          const totalMs = durationSec * 1000;
+
+          const finishAd = () => {
+            overlay.classList.remove("active");
+            this.isPlayingAd = false;
+            if (onFinish) onFinish();
+          };
+
+          closeBtn.onclick = finishAd;
+
+          const tick = (now) => {
+            const elapsed = now - startTime;
+            const ratio = Math.min(1, elapsed / totalMs);
+            const rem = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+            fillEl.style.width = `${Math.round(ratio * 100)}%`;
+            countEl.textContent = rem > 0 ? `${rem}s remaining` : "Ad complete!";
+
+            if (ratio < 1) {
+              requestAnimationFrame(tick);
+            } else if (isRewarded) {
+              closeBtn.style.display = "inline-flex";
+            } else {
+              setTimeout(finishAd, 350);
+            }
+          };
+
+          requestAnimationFrame(tick);
+        }
+      };
+
+      // Mutable run variables (reset cleanly on every start/retry)
+      let session = createFreshSession();
+      let entities = {
+        obstacles: [],
+        collectibles: [],
+        boostPads: [],
+        checkpoints: [],
+        particles: [],
+        floatingTexts: [],
+        scenery: []
+      };
+
+      // Input state (multi-touch + keyboard)
+      const input = {
+        left: false,
+        right: false,
+        gallopHeld: false,
+        jumpQueued: false,
+        paceStepCooldown: 0
+      };
+
+      function createFreshSession() {
+        return {
+          distance: 0,
+          score: 0,
+          stars: 0,
+          hearts: MAX_HEARTS,
+          rideTime: 0,
+          stamina: 100,
+          streak: 1,
+          cleanStreakCount: 0,
+          gaitName: "Trot",
+          speed: 270, // px/sec equivalent in logical world units
+          targetSpeed: 270,
+          boostTimer: 0,
+          invulnTimer: 0,
+          hoofTimer: 0,
+          bannerTimer: 0,
+          bannerText: "",
+          // Horse lane & vertical jump physics (-1 left, 0 center, +1 right)
+          laneFloat: 0, // continuous smooth lane coordinate in [-1.15, 1.15]
+          jumpZ: 0,     // height above ground (0 = grounded)
+          jumpVz: 0,    // vertical velocity
+          stridePhase: 0,
+          cameraBob: 0,
+          shakeTimer: 0
+        };
+      }
+
+      // ---------------------------------------------------------------------
+      // 3. COURSE GENERATOR (Fences, Log Jumps, Rocks, Streams, Boosts, Arcs)
+      // ---------------------------------------------------------------------
+      function buildCourseEntities() {
+        const obstacles = [];
+        const collectibles = [];
+        const boostPads = [];
+        const checkpoints = [];
+        const scenery = [];
+
+        // Background rolling hills, trees, wildflowers, clouds
+        for (let i = 0; i < 42; i++) {
+          scenery.push({
+            type: i % 3 === 0 ? "tree" : (i % 3 === 1 ? "bush" : "flowers"),
+            worldX: i * 155 + 120,
+            side: i % 2 === 0 ? -1 : 1,
+            offsetRatio: 0.15 + ((i * 37) % 70) / 100,
+            scale: 0.75 + ((i * 23) % 50) / 100,
+            hueShift: (i * 19) % 28
+          });
+        }
+
+        // Checkpoints every 1400 units (3 checkpoints before finish at 5600)
+        const cpPositions = [1400, 2800, 4200];
+        cpPositions.forEach((pos, index) => {
+          checkpoints.push({
+            id: index + 1,
+            worldX: pos,
+            passed: false,
+            label: `Checkpoint ${index + 1}`
+          });
+        });
+
+        // Populate course segments from 520 to COURSE_LENGTH - 360
+        let cursorX = 520;
+        let patternIndex = 0;
+        const lanes = [-1, 0, 1];
+
+        while (cursorX < COURSE_LENGTH - 380) {
+          const laneA = lanes[patternIndex % 3];
+          const laneB = lanes[(patternIndex + 1) % 3];
+          const kindRoll = patternIndex % 6;
+
+          if (kindRoll === 0) {
+            // Wooden Fence Jump + arc of Sunbeam Stars over the fence
+            obstacles.push({
+              kind: "fence",
+              worldX: cursorX,
+              lane: laneA,
+              width: 68,
+              height: 44,
+              cleared: false,
+              hit: false
+            });
+            addJumpStarArc(collectibles, cursorX, laneA, 3, false);
+            // Alternate lane boost pad
+            boostPads.push({
+              worldX: cursorX + 130,
+              lane: laneB,
+              triggered: false
+            });
+            cursorX += 340;
+          } else if (kindRoll === 1) {
+            // Stream Hazard + Golden Horseshoe reward on adjacent/high arc
+            obstacles.push({
+              kind: "stream",
+              worldX: cursorX,
+              lane: laneB,
+              width: 82,
+              height: 18,
+              cleared: false,
+              hit: false
+            });
+            addJumpStarArc(collectibles, cursorX, laneB, 2, true);
+            collectibles.push({
+              kind: "star",
+              worldX: cursorX + 90,
+              lane: laneA,
+              heightOffset: 16,
+              collected: false
+            });
+            cursorX += 330;
+          } else if (kindRoll === 2) {
+            // Fallen Log Jump + line of Sunbeam Stars
+            obstacles.push({
+              kind: "log",
+              worldX: cursorX,
+              lane: laneA,
+              width: 64,
+              height: 36,
+              cleared: false,
+              hit: false
+            });
+            addJumpStarArc(collectibles, cursorX, laneA, 3, false);
+            cursorX += 310;
+          } else if (kindRoll === 3) {
+            // Sunlit Boost Pad + celebratory star trail
+            boostPads.push({
+              worldX: cursorX,
+              lane: laneA,
+              triggered: false
+            });
+            for (let s = 0; s < 3; s++) {
+              collectibles.push({
+                kind: "star",
+                worldX: cursorX + 70 + s * 65,
+                lane: laneA,
+                heightOffset: 16,
+                collected: false
+              });
+            }
+            cursorX += 320;
+          } else if (kindRoll === 4) {
+            // Rock Cluster Hazard + generous open lanes & Horseshoe
+            obstacles.push({
+              kind: "rock",
+              worldX: cursorX,
+              lane: 0,
+              width: 58,
+              height: 34,
+              cleared: false,
+              hit: false
+            });
+            collectibles.push({
+              kind: "horseshoe",
+              worldX: cursorX + 40,
+              lane: laneA,
+              heightOffset: 24,
+              collected: false
+            });
+            cursorX += 340;
+          } else {
+            // Rhythmic double fence sequence encouraging flow
+            obstacles.push({
+              kind: "fence",
+              worldX: cursorX,
+              lane: laneA,
+              width: 66,
+              height: 42,
+              cleared: false,
+              hit: false
+            });
+            addJumpStarArc(collectibles, cursorX, laneA, 2, false);
+
+            obstacles.push({
+              kind: "log",
+              worldX: cursorX + 240,
+              lane: laneB,
+              width: 62,
+              height: 36,
+              cleared: false,
+              hit: false
+            });
+            addJumpStarArc(collectibles, cursorX + 240, laneB, 2, true);
+
+            cursorX += 430;
+          }
+
+          patternIndex++;
+        }
+
+        return {
+          obstacles,
+          collectibles,
+          boostPads,
+          checkpoints,
+          particles: [],
+          floatingTexts: [],
+          scenery
+        };
+      }
+
+      function addJumpStarArc(collectiblesList, centerX, lane, count, includeHorseshoe) {
+        const span = 120;
+        for (let i = 0; i < count; i++) {
+          const t = count === 1 ? 0.5 : i / (count - 1);
+          const x = centerX - span / 2 + t * span;
+          const arcFactor = 4 * t * (1 - t); // 0 at ends, 1 at peak
+          const heightOffset = 34 + arcFactor * 52;
+          const isSpecial = includeHorseshoe && i === Math.floor(count / 2);
+          collectiblesList.push({
+            kind: isSpecial ? "horseshoe" : "star",
+            worldX: x,
+            lane,
+            heightOffset,
+            collected: false
+          });
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 4. ENCOURAGEMENT CUES, PARTICLES & FLOATING POPUPS
+      // ---------------------------------------------------------------------
+      function showEncouragement(text, duration = 1.45) {
+        session.bannerText = text;
+        session.bannerTimer = duration;
+        const banner = document.getElementById("encouragement-banner");
+        if (banner) {
+          banner.textContent = text;
+          banner.classList.add("visible");
+        }
+      }
+
+      function updateEncouragement(dt) {
+        if (session.bannerTimer > 0) {
+          session.bannerTimer -= dt;
+          if (session.bannerTimer <= 0) {
+            const banner = document.getElementById("encouragement-banner");
+            if (banner) banner.classList.remove("visible");
+          }
+        }
+      }
+
+      function spawnDust(worldX, laneFloat, jumpZ, count, color = "#fef3c7", spreadUp = 45) {
+        for (let i = 0; i < count; i++) {
+          entities.particles.push({
+            worldX: worldX + (Math.random() - 0.5) * 28,
+            laneFloat: laneFloat + (Math.random() - 0.5) * 0.22,
+            jumpZ: Math.max(0, jumpZ + Math.random() * 8),
+            vx: -45 - Math.random() * 75,
+            vz: 15 + Math.random() * spreadUp,
+            radius: 3.5 + Math.random() * 5.5,
+            life: 0.35 + Math.random() * 0.3,
+            maxLife: 0.65,
+            color
+          });
+        }
+      }
+
+      function spawnSparkle(worldX, laneFloat, jumpZ, color = "#fde047") {
+        for (let i = 0; i < 10; i++) {
+          const angle = (Math.PI * 2 * i) / 10;
+          const spd = 45 + Math.random() * 65;
+          entities.particles.push({
+            worldX,
+            laneFloat,
+            jumpZ,
+            vx: Math.cos(angle) * spd,
+            vz: Math.sin(angle) * spd + 25,
+            radius: 3 + Math.random() * 3.5,
+            life: 0.42,
+            maxLife: 0.42,
+            color
+          });
+        }
+      }
+
+      function addFloatingPopup(text, worldX, laneFloat, jumpZ, color = "#b45309") {
+        entities.floatingTexts.push({
+          text,
+          worldX,
+          laneFloat,
+          jumpZ: jumpZ + 38,
+          vz: 48,
+          life: 0.95,
+          maxLife: 0.95,
+          color
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // 5. SCREEN & SESSION LIFECYCLE MANAGEMENT
+      // ---------------------------------------------------------------------
+      const screens = {
+        START: document.getElementById("screen-start"),
+        PLAYING: null,
+        PAUSED: document.getElementById("screen-pause"),
+        VICTORY: document.getElementById("screen-victory"),
+        GAMEOVER: document.getElementById("screen-gameover")
+      };
+
+      const hudEl = document.getElementById("hud");
+
+      function setGameScreen(nextScreen) {
+        gameScreen = nextScreen;
+        Object.keys(screens).forEach((key) => {
+          const el = screens[key];
+          if (el) {
+            el.classList.toggle("active", key === nextScreen);
+          }
+        });
+
+        if (nextScreen === "PLAYING") {
+          hudEl.classList.remove("hidden");
+        } else {
+          hudEl.classList.add("hidden");
+          clearHeldInputs();
+        }
+
+        if (nextScreen === "PAUSED") {
+          document.getElementById("pause-score").textContent = Math.floor(session.score).toLocaleString();
+          document.getElementById("pause-stars").textContent = String(session.stars);
+          const pct = Math.min(100, Math.floor((session.distance / COURSE_LENGTH) * 100));
+          document.getElementById("pause-progress").textContent = `${pct}%`;
+        } else if (nextScreen === "VICTORY") {
+          document.getElementById("win-score").textContent = Math.floor(session.score).toLocaleString();
+          document.getElementById("win-stars").textContent = String(session.stars);
+          document.getElementById("win-time").textContent = `${session.rideTime.toFixed(1)}s`;
+        } else if (nextScreen === "GAMEOVER") {
+          document.getElementById("over-score").textContent = Math.floor(session.score).toLocaleString();
+          document.getElementById("over-stars").textContent = String(session.stars);
+          const pct = Math.min(100, Math.floor((session.distance / COURSE_LENGTH) * 100));
+          document.getElementById("over-progress").textContent = `${pct}%`;
+
+          const rewardBtn = document.getElementById("btn-reward-continue");
+          if (rewardBtn) {
+            rewardBtn.disabled = AdManager.reviveUsedThisRide;
+            rewardBtn.innerHTML = AdManager.reviveUsedThisRide
+              ? `<span>Revive Used This Ride</span>`
+              : `<span class="ad-badge-tag">AD</span><span>Smartlink Ad: +1 ❤️ Continue</span>`;
+          }
+        }
+      }
+
+      function startNewRide() {
+        SoundEngine.ensureContext();
+        AdManager.reviveUsedThisRide = false;
+        session = createFreshSession();
+        entities = buildCourseEntities();
+        clearHeldInputs();
+        document.getElementById("encouragement-banner").classList.remove("visible");
+
+        if (AdManager.startWithBoostQueued) {
+          AdManager.startWithBoostQueued = false;
+          session.streak = 2;
+          session.boostTimer = 2.2;
+          session.stars = 3;
+          setGameScreen("PLAYING");
+          SoundEngine.playBoost();
+          showEncouragement("Smartlink Bonus! x2 Streak & Sun-Boost!", 1.9);
+        } else {
+          setGameScreen("PLAYING");
+          showEncouragement("Steady Stride! Enjoy the sunbeams", 1.7);
+        }
+        syncHUD();
+      }
+
+      function handleRetryWithInterstitial() {
+        AdManager.ridesCompleted++;
+        // Show Smartlink interstitial every 2nd retry
+        if (AdManager.ridesCompleted % 2 === 0) {
+          AdManager.showSmartlinkInterstitial(() => {
+            startNewRide();
+          });
+        } else {
+          startNewRide();
+        }
+      }
+
+      function handleRewardedRevive() {
+        if (AdManager.reviveUsedThisRide || gameScreen !== "GAMEOVER") return;
+        AdManager.showSmartlinkRewarded(() => {
+          AdManager.reviveUsedThisRide = true;
+          session.hearts = 1;
+          session.stamina = 100;
+          session.invulnTimer = 2.4;
+          session.speed = 275;
+          session.targetSpeed = 275;
+          clearHeldInputs();
+          setGameScreen("PLAYING");
+          SoundEngine.playCheckpoint();
+          spawnSparkle(session.distance, session.laneFloat, 25, "#34d399");
+          showEncouragement("Second Wind! +1 Heart & Full Stamina", 1.8);
+          syncHUD();
+        });
+      }
+
+      function pauseRide() {
+        if (gameScreen === "PLAYING") {
+          setGameScreen("PAUSED");
+        }
+      }
+
+      function resumeRide() {
+        if (gameScreen === "PAUSED") {
+          SoundEngine.ensureContext();
+          setGameScreen("PLAYING");
+        }
+      }
+
+      function clearHeldInputs() {
+        input.left = false;
+        input.right = false;
+        input.gallopHeld = false;
+        input.jumpQueued = false;
+        document.querySelectorAll(".touch-btn").forEach((b) => b.classList.remove("pressed"));
+      }
+
+      function updateMuteUI() {
+        const onIcon = document.getElementById("icon-sound-on");
+        const offIcon = document.getElementById("icon-sound-off");
+        const startMuteBtn = document.getElementById("btn-start-mute");
+        if (onIcon && offIcon) {
+          onIcon.style.display = SoundEngine.muted ? "none" : "block";
+          offIcon.style.display = SoundEngine.muted ? "block" : "none";
+        }
+        if (startMuteBtn) {
+          startMuteBtn.textContent = SoundEngine.muted ? "Sound: Off" : "Sound: On";
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 6. CORE GAMEPLAY SIMULATION LOOP (Gaits, Stamina, Jumps, Collisions)
+      // ---------------------------------------------------------------------
+      function triggerJump() {
+        if (gameScreen !== "PLAYING") return;
+        if (session.jumpZ <= 0.5) {
+          const staminaCost = session.stamina > 8 ? 9 : 4;
+          session.stamina = Math.max(0, session.stamina - staminaCost);
+          session.jumpZ = 1;
+          session.jumpVz = 470;
+          SoundEngine.playJump();
+          spawnDust(session.distance, session.laneFloat, 0, 8, "#fde68a", 65);
+        }
+      }
+
+      function stepPace(deltaSteps) {
+        if (gameScreen !== "PLAYING") return;
+        // Adjust base target speed across Walk (200), Trot (275), Canter (355), Gallop (435)
+        const gaitTiers = [200, 275, 355, 435];
+        let currentIdx = 1;
+        let bestDiff = Infinity;
+        gaitTiers.forEach((spd, idx) => {
+          const d = Math.abs(session.targetSpeed - spd);
+          if (d < bestDiff) {
+            bestDiff = d;
+            currentIdx = idx;
+          }
+        });
+        const nextIdx = Math.max(0, Math.min(gaitTiers.length - 1, currentIdx + deltaSteps));
+        session.targetSpeed = gaitTiers[nextIdx];
+        if (deltaSteps > 0) {
+          showEncouragement("Sunny Streak! Lifting the pace", 1.1);
+        } else if (deltaSteps < 0) {
+          showEncouragement("Steady Stride! Recovering rhythm", 1.1);
+        }
+      }
+
+      function updateGameplay(dt) {
+        session.rideTime += dt;
+        updateEncouragement(dt);
+
+        if (input.paceStepCooldown > 0) {
+          input.paceStepCooldown -= dt;
+        }
+
+        if (input.jumpQueued) {
+          input.jumpQueued = false;
+          triggerJump();
+        }
+
+        // Steering across lanes (-1.05 to +1.05)
+        const steerDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+        if (steerDir !== 0) {
+          session.laneFloat += steerDir * 2.55 * dt;
+          session.laneFloat = Math.max(-1.05, Math.min(1.05, session.laneFloat));
+        } else {
+          // Gentle magnetic centering toward nearest lane (-1, 0, 1) when not steering
+          const nearestLane = Math.max(-1, Math.min(1, Math.round(session.laneFloat)));
+          const diff = nearestLane - session.laneFloat;
+          if (Math.abs(diff) > 0.01) {
+            session.laneFloat += diff * Math.min(1, dt * 5.5);
+          }
+        }
+
+        // Gallop & Stamina economy
+        const wantsGallop = input.gallopHeld && session.stamina > 2;
+        if (wantsGallop) {
+          session.stamina = Math.max(0, session.stamina - 22 * dt);
+          session.targetSpeed = Math.max(session.targetSpeed, 435);
+          if (Math.random() < dt * 18) {
+            spawnDust(session.distance, session.laneFloat, session.jumpZ, 1, "#fef08a", 35);
+          }
+        } else {
+          // Steady pacing restores stamina naturally; slower gaits recover faster
+          const recoveryRate = session.speed < 250 ? 18 : (session.speed < 340 ? 13 : 8.5);
+          session.stamina = Math.min(100, session.stamina + recoveryRate * dt);
+          if (session.stamina <= 1.5 && input.gallopHeld) {
+            session.targetSpeed = 265;
+            showEncouragement("Steady Stride! Catching breath", 1.2);
+          } else if (!input.gallopHeld && session.targetSpeed > 365 && session.boostTimer <= 0) {
+            // Ease back toward brisk canter/trot unless boosted
+            session.targetSpeed = Math.max(295, session.targetSpeed - 70 * dt);
+          }
+        }
+
+        // Boost pad timer
+        if (session.boostTimer > 0) {
+          session.boostTimer -= dt;
+        }
+
+        if (session.invulnTimer > 0) {
+          session.invulnTimer -= dt;
+        }
+
+        if (session.shakeTimer > 0) {
+          session.shakeTimer = Math.max(0, session.shakeTimer - dt);
+        }
+
+        // Effective desired speed
+        const boostBonus = session.boostTimer > 0 ? 145 : 0;
+        const desiredSpeed = session.targetSpeed + boostBonus;
+        session.speed += (desiredSpeed - session.speed) * Math.min(1, dt * 7.5);
+
+        // Determine Gait Label
+        if (session.boostTimer > 0) {
+          session.gaitName = "Sun-Boost!";
+        } else if (session.speed >= 395) {
+          session.gaitName = "Gallop";
+        } else if (session.speed >= 325) {
+          session.gaitName = "Canter";
+        } else if (session.speed >= 240) {
+          session.gaitName = "Trot";
+        } else {
+          session.gaitName = "Walk";
+        }
+
+        // Advance along course
+        const prevDistance = session.distance;
+        const dx = session.speed * dt;
+        session.distance += dx;
+
+        // Distance score contribution
+        session.score += dx * 0.08 * session.streak;
+
+        // Horse leg stride & rhythmic hoofbeats
+        const strideFreq = 3.2 + (session.speed / 440) * 6.5;
+        session.stridePhase += dt * strideFreq * Math.PI * 2;
+        session.cameraBob = session.jumpZ <= 0.5
+          ? Math.sin(session.stridePhase * 2) * (2.5 + (session.speed / 440) * 4.5)
+          : 0;
+
+        if (session.jumpZ <= 0.5) {
+          session.hoofTimer += dt * (1.5 + (session.speed / 280) * 2.6);
+          if (session.hoofTimer >= 1) {
+            session.hoofTimer -= 1;
+            SoundEngine.playHoofbeat(session.speed / 460);
+            if (session.speed >= 360) {
+              spawnDust(session.distance, session.laneFloat, 0, 1, "rgba(254, 243, 199, 0.85)", 22);
+            }
+          }
+        }
+
+        // Vertical jump physics
+        if (session.jumpZ > 0 || session.jumpVz !== 0) {
+          session.jumpZ += session.jumpVz * dt;
+          session.jumpVz -= 1260 * dt; // responsive gravity
+          if (session.jumpZ <= 0) {
+            session.jumpZ = 0;
+            session.jumpVz = 0;
+            SoundEngine.playLand();
+            spawnDust(session.distance, session.laneFloat, 0, 7, "#fde68a", 45);
+          }
+        }
+
+        // Checkpoints
+        for (const cp of entities.checkpoints) {
+          if (!cp.passed && session.distance >= cp.worldX) {
+            cp.passed = true;
+            session.stamina = Math.min(100, session.stamina + 35);
+            session.hearts = Math.min(MAX_HEARTS, session.hearts + (session.hearts < MAX_HEARTS ? 1 : 0));
+            session.streak = Math.min(8, session.streak + 1);
+            session.score += 250 * session.streak;
+            SoundEngine.playCheckpoint();
+            spawnSparkle(cp.worldX, session.laneFloat, 35, "#34d399");
+            addFloatingPopup(`+Stamina & x${session.streak}!`, cp.worldX, session.laneFloat, 40, "#059669");
+            showEncouragement(`Sunny Streak! ${cp.label} Cleared`, 1.65);
+          }
+        }
+
+        // Boost pads
+        for (const pad of entities.boostPads) {
+          if (!pad.triggered) {
+            const nearX = Math.abs(session.distance - pad.worldX) < 38;
+            const nearLane = Math.abs(session.laneFloat - pad.lane) < 0.48;
+            if (nearX && nearLane && session.jumpZ < 24) {
+              pad.triggered = true;
+              session.boostTimer = 1.65;
+              session.stamina = Math.min(100, session.stamina + 18);
+              session.score += 120 * session.streak;
+              SoundEngine.playBoost();
+              spawnSparkle(pad.worldX, pad.lane, 12, "#f59e0b");
+              addFloatingPopup("Sun Boost!", pad.worldX, pad.lane, 24, "#d97706");
+              showEncouragement("Sunny Streak! Boost Pad Active", 1.35);
+            }
+          }
+        }
+
+        // Collectibles (Sunbeam Stars & Golden Horseshoes)
+        for (const item of entities.collectibles) {
+          if (!item.collected) {
+            const dxItem = Math.abs(session.distance - item.worldX);
+            const dLane = Math.abs(session.laneFloat - item.lane);
+            const dHeight = Math.abs(session.jumpZ - item.heightOffset);
+            if (dxItem < 38 && dLane < 0.52 && dHeight < 46) {
+              item.collected = true;
+              const isShoe = item.kind === "horseshoe";
+              session.stars += isShoe ? 3 : 1;
+              session.stamina = Math.min(100, session.stamina + (isShoe ? 14 : 6));
+              session.cleanStreakCount++;
+              if (session.cleanStreakCount % 5 === 0 && session.streak < 8) {
+                session.streak++;
+              }
+              const pts = (isShoe ? 200 : 75) * session.streak;
+              session.score += pts;
+              SoundEngine.playCollect(isShoe);
+              spawnSparkle(item.worldX, item.lane, item.heightOffset, isShoe ? "#fbbf24" : "#fef08a");
+              addFloatingPopup(
+                isShoe ? `Horseshoe +${pts}` : `+${pts}`,
+                item.worldX,
+                item.lane,
+                item.heightOffset,
+                "#b45309"
+              );
+            }
+          }
+        }
+
+        // Obstacles (Fences, Log Jumps, Rocks, Streams)
+        for (const obs of entities.obstacles) {
+          if (!obs.cleared && !obs.hit) {
+            const halfW = obs.width * 0.45;
+            const inX = Math.abs(session.distance - obs.worldX) < halfW + 18;
+            const inLane = Math.abs(session.laneFloat - obs.lane) < 0.44;
+
+            if (inX && inLane) {
+              // Cleared cleanly if jumping above obstacle height
+              if (session.jumpZ >= obs.height - 6) {
+                obs.cleared = true;
+                session.cleanStreakCount++;
+                if (session.cleanStreakCount % 4 === 0 && session.streak < 8) {
+                  session.streak++;
+                }
+                session.stamina = Math.min(100, session.stamina + 10);
+                const clearPts = 140 * session.streak;
+                session.score += clearPts;
+                spawnSparkle(obs.worldX, obs.lane, obs.height + 16, "#86efac");
+                addFloatingPopup(`Clean Leap! +${clearPts}`, obs.worldX, obs.lane, obs.height + 20, "#059669");
+                showEncouragement("Clean Leap! Great form", 1.3);
+              } else if (session.invulnTimer <= 0) {
+                obs.hit = true;
+                session.invulnTimer = 1.25;
+                session.shakeTimer = 0.28;
+                session.hearts = Math.max(0, session.hearts - 1);
+                session.streak = 1;
+                session.cleanStreakCount = 0;
+                session.speed = Math.max(185, session.speed * 0.62);
+                session.targetSpeed = Math.max(210, session.targetSpeed * 0.72);
+                SoundEngine.playBump();
+                spawnDust(obs.worldX, obs.lane, session.jumpZ, 12, "#fecdd3", 60);
+                addFloatingPopup("Oops! Shake it off", obs.worldX, obs.lane, 28, "#e11d48");
+                showEncouragement("Steady Stride! Next jump is yours", 1.45);
+
+                if (session.hearts <= 0) {
+                  setGameScreen("GAMEOVER");
+                  return;
+                }
+              }
+            } else if (session.distance > obs.worldX + halfW + 24) {
+              // Passed safely in another lane
+              obs.cleared = true;
+            }
+          }
+        }
+
+        // Update particles
+        for (let i = entities.particles.length - 1; i >= 0; i--) {
+          const p = entities.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            entities.particles.splice(i, 1);
+            continue;
+          }
+          p.worldX += p.vx * dt;
+          p.jumpZ += p.vz * dt;
+          p.vz -= 190 * dt;
+          if (p.jumpZ < 0) {
+            p.jumpZ = 0;
+            p.vz *= -0.35;
+          }
+        }
+
+        // Update floating texts
+        for (let i = entities.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = entities.floatingTexts[i];
+          ft.life -= dt;
+          if (ft.life <= 0) {
+            entities.floatingTexts.splice(i, 1);
+            continue;
+          }
+          ft.jumpZ += ft.vz * dt;
+          ft.vz *= 0.94;
+        }
+
+        // Check Victory finish line
+        if (prevDistance < COURSE_LENGTH && session.distance >= COURSE_LENGTH) {
+          session.distance = COURSE_LENGTH;
+          session.score += session.hearts * 300 + Math.floor(session.stamina * 5);
+          SoundEngine.playVictory();
+          setGameScreen("VICTORY");
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. HUD SYNCHRONIZATION
+      // ---------------------------------------------------------------------
+      function syncHUD() {
+        if (gameScreen !== "PLAYING") return;
+        const pct = Math.min(100, Math.floor((session.distance / COURSE_LENGTH) * 100));
+        document.getElementById("hud-distance").textContent = `${pct}%`;
+        document.getElementById("hud-progress-fill").style.width = `${pct}%`;
+        document.getElementById("hud-score").textContent = Math.floor(session.score).toLocaleString();
+        document.getElementById("hud-stars").textContent = String(session.stars);
+        document.getElementById("hud-gait").textContent = session.gaitName;
+        document.getElementById("hud-streak").textContent = `x${session.streak}`;
+
+        const stamInt = Math.round(session.stamina);
+        document.getElementById("hud-stamina-pct").textContent = `${stamInt}%`;
+        const stamFill = document.getElementById("hud-stamina-fill");
+        stamFill.style.width = `${stamInt}%`;
+        stamFill.classList.toggle("low", stamInt < 24);
+
+        let heartsStr = "";
+        for (let i = 0; i < MAX_HEARTS; i++) {
+          heartsStr += i < session.hearts ? "❤️" : "🤍";
+        }
+        document.getElementById("hud-hearts").textContent = heartsStr;
+        document.getElementById("hud-time").textContent = `${session.rideTime.toFixed(1)}s`;
+      }
+
+      // ---------------------------------------------------------------------
+      // 8. HIGH-DPI RESPONSIVE CANVAS RENDERER (Sunlit Trail, Horse, Props)
+      // ---------------------------------------------------------------------
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+      let viewWidth = 360;
+      let viewHeight = 640;
+      let dpr = 1;
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        viewWidth = Math.max(280, rect.width || window.innerWidth);
+        viewHeight = Math.max(320, rect.height || window.innerHeight);
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(viewWidth * dpr);
+        canvas.height = Math.round(viewHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Map world coordinates (worldX, laneFloat, jumpZ) to screen coordinates
+      function getTrailGeometry() {
+        // Leave breathing room for HUD top and touch controls bottom
+        const topMargin = Math.min(viewHeight * 0.34, 240);
+        const bottomMargin = Math.min(viewHeight * 0.16, 125);
+        const trailTop = topMargin;
+        const trailBottom = Math.max(trailTop + 110, viewHeight - bottomMargin);
+        const trailHeight = trailBottom - trailTop;
+        return { trailTop, trailBottom, trailHeight };
+      }
+
+      function worldToScreen(worldX, laneFloat, jumpZ = 0) {
+        const { trailTop, trailHeight } = getTrailGeometry();
+        // Horse sits around 24% from left on landscape, 28% on portrait
+        const horseScreenX = viewWidth < 600 ? viewWidth * 0.25 : viewWidth * 0.22;
+        const scaleFactor = Math.max(0.72, Math.min(1.25, viewWidth / 520));
+        const sx = horseScreenX + (worldX - session.distance) * scaleFactor;
+
+        // laneFloat in [-1, 1] maps across the warm sunlit trail
+        const laneNorm = 0.5 + laneFloat * 0.32;
+        const groundY = trailTop + laneNorm * trailHeight;
+        const sy = groundY - jumpZ * scaleFactor;
+        return { sx, sy, groundY, scaleFactor };
+      }
+
+      function renderScene() {
+        ctx.clearRect(0, 0, viewWidth, viewHeight);
+
+        const { trailTop, trailBottom, trailHeight } = getTrailGeometry();
+
+        // Apply subtle camera shake on bump
+        ctx.save();
+        if (session.shakeTimer > 0) {
+          const mag = session.shakeTimer * 24;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        // 1. Warm Sky & Sunbeams
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, trailTop + 20);
+        skyGrad.addColorStop(0, "#38bdf8");
+        skyGrad.addColorStop(0.55, "#bae6fd");
+        skyGrad.addColorStop(1, "#fef08a");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, viewWidth, trailTop + 25);
+
+        // Glowing sun & diagonal sunbeams
+        const sunX = viewWidth * 0.78;
+        const sunY = Math.max(56, trailTop * 0.34);
+        const sunRadius = Math.max(24, Math.min(48, viewWidth * 0.065));
+
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.2, sunX, sunY, sunRadius * 3.5);
+        sunGlow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+        sunGlow.addColorStop(0.45, "rgba(253, 224, 71, 0.35)");
+        sunGlow.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunRadius * 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft diagonal sunbeams across meadow
+        ctx.save();
+        ctx.fillStyle = "rgba(254, 249, 195, 0.16)";
+        for (let b = 0; b < 4; b++) {
+          const bx = sunX - 80 - b * 140;
+          ctx.beginPath();
+          ctx.moveTo(bx, 0);
+          ctx.lineTo(bx + 75, 0);
+          ctx.lineTo(bx - 130, viewHeight);
+          ctx.lineTo(bx - 215, viewHeight);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Parallax clouds
+        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+        for (let c = 0; c < 5; c++) {
+          const spanW = viewWidth + 240;
+          const cx = (((c * 260 - session.distance * 0.07) % spanW) + spanW) % spanW - 120;
+          const cy = 36 + (c % 3) * 32;
+          drawCloud(cx, cy, 0.75 + (c % 2) * 0.25);
+        }
+
+        // Rolling distant hills
+        drawRollingHills(trailTop, session.distance * 0.14, "#86efac", 28);
+        drawRollingHills(trailTop + 10, session.distance * 0.26, "#4ade80", 18);
+
+        // 2. Sunlit Meadow & Warm Trail
+        const meadowGrad = ctx.createLinearGradient(0, trailTop, 0, viewHeight);
+        meadowGrad.addColorStop(0, "#4ade80");
+        meadowGrad.addColorStop(0.5, "#22c55e");
+        meadowGrad.addColorStop(1, "#15803d");
+        ctx.fillStyle = meadowGrad;
+        ctx.fillRect(0, trailTop, viewWidth, viewHeight - trailTop);
+
+        // Warm dirt/sand trail ribbon
+        const pathTop = trailTop + trailHeight * 0.14;
+        const pathHeight = trailHeight * 0.72;
+        const trailGrad = ctx.createLinearGradient(0, pathTop, 0, pathTop + pathHeight);
+        trailGrad.addColorStop(0, "#d6b078");
+        trailGrad.addColorStop(0.22, "#f3d5a5");
+        trailGrad.addColorStop(0.78, "#edd09d");
+        trailGrad.addColorStop(1, "#c89d60");
+        ctx.fillStyle = trailGrad;
+        ctx.fillRect(0, pathTop, viewWidth, pathHeight);
+
+        // Subtle lane guide lines
+        ctx.save();
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.18)";
+        ctx.setLineDash([14, 16]);
+        ctx.lineWidth = 2;
+        [-1, 0, 1].forEach((laneVal) => {
+          const ly = trailTop + (0.5 + laneVal * 0.32) * trailHeight;
+          ctx.beginPath();
+          ctx.moveTo(0, ly);
+          ctx.lineTo(viewWidth, ly);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 3. Background Scenery (Trees, Bushes, Wildflowers)
+        for (const sc of entities.scenery) {
+          const cycleSpan = 6600;
+          const relX = (((sc.worldX - session.distance) % cycleSpan) + cycleSpan) % cycleSpan;
+          const drawWorldX = session.distance + (relX > cycleSpan - 400 ? relX - cycleSpan : relX);
+          const lanePos = sc.side < 0 ? -1.45 - sc.offsetRatio * 0.55 : 1.45 + sc.offsetRatio * 0.55;
+          const pt = worldToScreen(drawWorldX, lanePos, 0);
+          if (pt.sx < -90 || pt.sx > viewWidth + 90) continue;
+
+          if (sc.type === "tree") {
+            drawTree(pt.sx, pt.groundY, sc.scale * pt.scaleFactor);
+          } else if (sc.type === "bush") {
+            drawBush(pt.sx, pt.groundY, sc.scale * pt.scaleFactor);
+          } else {
+            drawWildflowers(pt.sx, pt.groundY, sc.scale * pt.scaleFactor);
+          }
+        }
+
+        // 4. Checkpoints & Finish Arch
+        for (const cp of entities.checkpoints) {
+          const pt = worldToScreen(cp.worldX, 0, 0);
+          if (pt.sx < -120 || pt.sx > viewWidth + 120) continue;
+          drawCheckpointBanner(pt.sx, trailTop, pathHeight, cp.passed, cp.label);
+        }
+
+        const finishPt = worldToScreen(COURSE_LENGTH, 0, 0);
+        if (finishPt.sx > -180 && finishPt.sx < viewWidth + 220) {
+          drawFinishArch(finishPt.sx, trailTop, pathHeight);
+        }
+
+        // 5. Boost Pads
+        for (const pad of entities.boostPads) {
+          const pt = worldToScreen(pad.worldX, pad.lane, 0);
+          if (pt.sx < -80 || pt.sx > viewWidth + 80) continue;
+          drawBoostPad(pt.sx, pt.groundY, pt.scaleFactor, pad.triggered);
+        }
+
+        // 6. Depth-sorted Obstacles, Collectibles, Horse & Particles
+        const renderList = [];
+
+        for (const obs of entities.obstacles) {
+          if (obs.hit) continue;
+          const pt = worldToScreen(obs.worldX, obs.lane, 0);
+          if (pt.sx > -120 && pt.sx < viewWidth + 120) {
+            renderList.push({
+              depthY: pt.groundY,
+              draw: () => drawObstacle(obs, pt.sx, pt.groundY, pt.scaleFactor)
+            });
+          }
+        }
+
+        for (const item of entities.collectibles) {
+          if (item.collected) continue;
+          const bob = Math.sin(session.rideTime * 5 + item.worldX * 0.02) * 5;
+          const pt = worldToScreen(item.worldX, item.lane, item.heightOffset + bob);
+          if (pt.sx > -60 && pt.sx < viewWidth + 60) {
+            renderList.push({
+              depthY: pt.groundY + 1,
+              draw: () => drawCollectible(item, pt.sx, pt.sy, pt.scaleFactor)
+            });
+          }
+        }
+
+        // Horse & Rider
+        const horsePt = worldToScreen(session.distance, session.laneFloat, session.jumpZ);
+        renderList.push({
+          depthY: horsePt.groundY + 2,
+          draw: () => drawHorseAndRider(horsePt.sx, horsePt.groundY, horsePt.sy, horsePt.scaleFactor)
+        });
+
+        renderList.sort((a, b) => a.depthY - b.depthY);
+        for (const entry of renderList) {
+          entry.draw();
+        }
+
+        // 7. Dust & Sparkle Particles
+        for (const p of entities.particles) {
+          const pt = worldToScreen(p.worldX, p.laneFloat, p.jumpZ);
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(pt.sx, pt.sy, p.radius * pt.scaleFactor, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 8. Floating Score & Encouragement Popups
+        for (const ft of entities.floatingTexts) {
+          const pt = worldToScreen(ft.worldX, ft.laneFloat, ft.jumpZ);
+          const alpha = Math.max(0, Math.min(1, ft.life / (ft.maxLife * 0.6)));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `800 ${Math.round(14 * pt.scaleFactor)}px Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+          ctx.strokeText(ft.text, pt.sx, pt.sy);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, pt.sx, pt.sy);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawCloud(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.arc(20, -6, 26, 0, Math.PI * 2);
+        ctx.arc(44, 0, 20, 0, Math.PI * 2);
+        ctx.arc(-18, 4, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRollingHills(baseY, scrollX, color, amp) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, baseY + 24);
+        const step = 40;
+        for (let x = 0; x <= viewWidth + step; x += step) {
+          const wx = x + scrollX;
+          const y = baseY - 14 - Math.sin(wx * 0.0045) * amp - Math.cos(wx * 0.0021) * (amp * 0.6);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(viewWidth, baseY + 35);
+        ctx.lineTo(0, baseY + 35);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawTree(x, groundY, scale) {
+        ctx.save();
+        ctx.translate(x, groundY);
+        ctx.scale(scale, scale);
+        // Trunk
+        ctx.fillStyle = "#92400e";
+        ctx.fillRect(-5, -36, 10, 36);
+        // Canopy
+        ctx.fillStyle = "#16a34a";
+        ctx.beginPath();
+        ctx.arc(0, -46, 22, 0, Math.PI * 2);
+        ctx.arc(-14, -36, 16, 0, Math.PI * 2);
+        ctx.arc(14, -36, 16, 0, Math.PI * 2);
+        ctx.fill();
+        // Sunlit highlight
+        ctx.fillStyle = "#4ade80";
+        ctx.beginPath();
+        ctx.arc(-5, -52, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBush(x, groundY, scale) {
+        ctx.save();
+        ctx.translate(x, groundY);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#15803d";
+        ctx.beginPath();
+        ctx.arc(0, -10, 14, 0, Math.PI * 2);
+        ctx.arc(-10, -7, 10, 0, Math.PI * 2);
+        ctx.arc(10, -7, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawWildflowers(x, groundY, scale) {
+        ctx.save();
+        ctx.translate(x, groundY);
+        ctx.scale(scale, scale);
+        const colors = ["#fef08a", "#ffffff", "#fda4af"];
+        for (let i = -1; i <= 1; i++) {
+          ctx.fillStyle = colors[Math.abs(i + 1) % colors.length];
+          ctx.beginPath();
+          ctx.arc(i * 9, -4 - Math.abs(i) * 2, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawCheckpointBanner(x, trailTop, pathHeight, passed, label) {
+        ctx.save();
+        const topY = trailTop + pathHeight * 0.06;
+        const botY = trailTop + pathHeight * 0.94;
+        ctx.strokeStyle = passed ? "#10b981" : "#f59e0b";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(x, topY);
+        ctx.lineTo(x, botY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Pennant sign
+        ctx.fillStyle = passed ? "#059669" : "#d97706";
+        ctx.beginPath();
+        ctx.roundRect(x - 42, topY - 22, 84, 20, 8);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(passed ? "✓ Passed" : label, x, topY - 8);
+        ctx.restore();
+      }
+
+      function drawFinishArch(x, trailTop, pathHeight) {
+        ctx.save();
+        const topY = trailTop + pathHeight * 0.04;
+        const botY = trailTop + pathHeight * 0.96;
+
+        // Checkered finish ribbon across trail
+        const ribbonW = 14;
+        const sq = 7;
+        const rows = Math.ceil((botY - topY) / sq);
+        for (let r = 0; r < rows; r++) {
+          ctx.fillStyle = (r % 2 === 0) ? "#fef08a" : "#b45309";
+          ctx.fillRect(x - ribbonW / 2, topY + r * sq, ribbonW, sq);
+        }
+
+        // Golden Meadow Arch pillars
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(x - 10, topY - 46, 12, 50);
+        ctx.fillRect(x - 10, botY - 4, 12, 14);
+
+        // Banner
+        ctx.fillStyle = "#fef08a";
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(x - 54, topY - 64, 108, 24, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#78350f";
+        ctx.font = "900 11px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("☀️ MEADOW ARCH", x, topY - 48);
+        ctx.restore();
+      }
+
+      function drawBoostPad(x, groundY, scale, triggered) {
+        ctx.save();
+        ctx.translate(x, groundY);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = triggered ? "rgba(251, 191, 36, 0.35)" : "rgba(245, 158, 11, 0.85)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 32, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Forward chevrons
+        ctx.strokeStyle = triggered ? "#92400e" : "#ffffff";
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let c = -1; c <= 1; c++) {
+          const cx = c * 11;
+          ctx.beginPath();
+          ctx.moveTo(cx - 4, -4);
+          ctx.lineTo(cx + 3, 0);
+          ctx.lineTo(cx - 4, 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawObstacle(obs, x, groundY, scale) {
+        ctx.save();
+        ctx.translate(x, groundY);
+        ctx.scale(scale, scale);
+
+        // Ground contact shadow
+        ctx.fillStyle = "rgba(15, 23, 42, 0.18)";
+        ctx.beginPath();
+        ctx.ellipse(0, 2, obs.width * 0.48, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (obs.kind === "fence") {
+          // Warm wooden jump fence
+          ctx.fillStyle = "#92400e";
+          ctx.fillRect(-24, -obs.height, 8, obs.height);
+          ctx.fillRect(16, -obs.height, 8, obs.height);
+
+          ctx.fillStyle = "#d97706";
+          ctx.fillRect(-30, -obs.height + 6, 60, 8);
+          ctx.fillRect(-30, -obs.height * 0.52, 60, 8);
+
+          // Cream accent stripe
+          ctx.fillStyle = "#fef3c7";
+          ctx.fillRect(-22, -obs.height + 8, 8, 4);
+          ctx.fillRect(14, -obs.height + 8, 8, 4);
+        } else if (obs.kind === "log") {
+          // Fallen meadow log
+          ctx.fillStyle = "#78350f";
+          ctx.beginPath();
+          ctx.roundRect(-30, -obs.height, 60, obs.height, 14);
+          ctx.fill();
+
+          ctx.fillStyle = "#b45309";
+          ctx.beginPath();
+          ctx.roundRect(-28, -obs.height + 3, 56, obs.height * 0.55, 10);
+          ctx.fill();
+
+          // End grain ring
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath();
+          ctx.ellipse(24, -obs.height * 0.5, 7, obs.height * 0.42, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (obs.kind === "rock") {
+          // Smooth sunlit boulder
+          ctx.fillStyle = "#64748b";
+          ctx.beginPath();
+          ctx.moveTo(-26, 0);
+          ctx.lineTo(-20, -obs.height * 0.85);
+          ctx.lineTo(2, -obs.height);
+          ctx.lineTo(22, -obs.height * 0.72);
+          ctx.lineTo(27, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.beginPath();
+          ctx.moveTo(-16, -obs.height * 0.35);
+          ctx.lineTo(-14, -obs.height * 0.78);
+          ctx.lineTo(2, -obs.height * 0.92);
+          ctx.lineTo(5, -obs.height * 0.35);
+          ctx.closePath();
+          ctx.fill();
+        } else if (obs.kind === "stream") {
+          // Sparkling clear stream
+          ctx.fillStyle = "#0284c7";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 38, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#7dd3fc";
+          ctx.beginPath();
+          ctx.ellipse(-4, -1, 24, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawCollectible(item, x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        if (item.kind === "horseshoe") {
+          // Golden Horseshoe
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 6.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(0, 0, 12, Math.PI * 0.15, Math.PI * 0.85);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 12, Math.PI * 0.2, Math.PI * 0.8);
+          ctx.stroke();
+        } else {
+          // Sunbeam Star
+          ctx.fillStyle = "#fbbf24";
+          ctx.strokeStyle = "#d97706";
+          ctx.lineWidth = 1.6;
+          drawStarPath(ctx, 0, 0, 5, 13, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath();
+          ctx.arc(-2, -3, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawStarPath(c, cx, cy, spikes, outerR, innerR) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        c.beginPath();
+        c.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          c.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          c.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        c.lineTo(cx, cy - outerR);
+        c.closePath();
+      }
+
+      function drawHorseAndRider(sx, groundY, sy, scale) {
+        ctx.save();
+
+        // Ground shadow shrinks slightly when jumping high
+        const heightRatio = Math.max(0.35, 1 - session.jumpZ / 220);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+        ctx.beginPath();
+        ctx.ellipse(sx, groundY + 2, 34 * scale * heightRatio, 9 * scale * heightRatio, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Blink gently during post-bump invulnerability
+        if (session.invulnTimer > 0 && Math.floor(session.invulnTimer * 18) % 2 === 0) {
+          ctx.globalAlpha = 0.55;
+        }
+
+        const bodyY = sy + (session.jumpZ <= 0.5 ? session.cameraBob * 0.45 : 0);
+        ctx.translate(sx, bodyY);
+        ctx.scale(scale, scale);
+
+        // Slight pitch tilt when jumping
+        const pitch = session.jumpZ > 0 ? Math.max(-0.26, Math.min(0.24, -session.jumpVz * 0.00045)) : 0;
+        ctx.rotate(pitch);
+
+        const legSwing = Math.sin(session.stridePhase) * 14;
+        const legSwingAlt = Math.sin(session.stridePhase + Math.PI) * 14;
+
+        // Back legs (darker chestnut)
+        ctx.strokeStyle = "#5c2d0c";
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = "round";
+        drawLeg(ctx, -15, -18, legSwingAlt, session.jumpZ > 0);
+        drawLeg(ctx, 14, -18, legSwing, session.jumpZ > 0);
+
+        // Flowing tail
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-24, -26);
+        ctx.quadraticCurveTo(-38, -22 + Math.cos(session.stridePhase) * 5, -36, -8);
+        ctx.stroke();
+
+        // Warm chestnut horse torso
+        ctx.fillStyle = "#9a3412";
+        ctx.beginPath();
+        ctx.ellipse(0, -24, 25, 12.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sunlit upper coat highlight
+        ctx.fillStyle = "#c2410c";
+        ctx.beginPath();
+        ctx.ellipse(1, -28, 20, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Front legs
+        ctx.strokeStyle = "#7c2d12";
+        ctx.lineWidth = 6.5;
+        drawLeg(ctx, -12, -18, legSwing, session.jumpZ > 0);
+        drawLeg(ctx, 17, -18, legSwingAlt, session.jumpZ > 0);
+
+        // Neck & head
+        ctx.fillStyle = "#9a3412";
+        ctx.beginPath();
+        ctx.moveTo(16, -28);
+        ctx.lineTo(28, -46);
+        ctx.lineTo(38, -42);
+        ctx.lineTo(25, -20);
+        ctx.closePath();
+        ctx.fill();
+
+        // Muzzle & ear
+        ctx.beginPath();
+        ctx.ellipse(35, -39, 9, 5.5, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(27, -46);
+        ctx.lineTo(25, -55);
+        ctx.lineTo(31, -47);
+        ctx.fill();
+
+        // Golden mane
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(17, -32);
+        ctx.lineTo(27, -48);
+        ctx.stroke();
+
+        // Friendly eye
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(33, -41, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Saddle & warm rider
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(-10, -36, 18, 6);
+
+        // Rider torso
+        ctx.fillStyle = "#059669";
+        ctx.beginPath();
+        ctx.roundRect(-7, -51, 13, 16, 6);
+        ctx.fill();
+
+        // Rider arm holding reins
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(2, -46);
+        ctx.lineTo(18, -37);
+        ctx.stroke();
+
+        // Rider head & sun hat
+        ctx.fillStyle = "#fed7aa";
+        ctx.beginPath();
+        ctx.arc(0, -56, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, -61, 13, 3.8, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -62, 6.5, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawLeg(c, hipX, hipY, swing, airborne) {
+        const lift = airborne ? -6 : Math.max(0, -Math.cos(session.stridePhase) * 4);
+        const footX = hipX + swing;
+        const footY = Math.min(0, 18 + lift);
+        c.beginPath();
+        c.moveTo(hipX, hipY);
+        c.lineTo(footX, footY);
+        c.stroke();
+      }
+
+      // ---------------------------------------------------------------------
+      // 9. TOUCH & KEYBOARD EVENT BINDINGS
+      // ---------------------------------------------------------------------
+      function bindTouchHold(buttonId, onPress, onRelease) {
+        const btn = document.getElementById(buttonId);
+        if (!btn) return;
+
+        const handleDown = (e) => {
+          e.preventDefault();
+          SoundEngine.ensureContext();
+          btn.classList.add("pressed");
+          onPress();
+        };
+
+        const handleUp = (e) => {
+          e.preventDefault();
+          btn.classList.remove("pressed");
+          if (onRelease) onRelease();
+        };
+
+        btn.addEventListener("pointerdown", handleDown, { passive: false });
+        btn.addEventListener("pointerup", handleUp, { passive: false });
+        btn.addEventListener("pointercancel", handleUp, { passive: false });
+        btn.addEventListener("pointerleave", handleUp, { passive: false });
+      }
+
+      bindTouchHold("ctrl-left", () => { input.left = true; }, () => { input.left = false; });
+      bindTouchHold("ctrl-right", () => { input.right = true; }, () => { input.right = false; });
+      bindTouchHold("ctrl-gallop", () => { input.gallopHeld = true; }, () => { input.gallopHeld = false; });
+      bindTouchHold("ctrl-jump", () => { input.jumpQueued = true; }, null);
+
+      // UI Buttons
+      document.getElementById("btn-start-ride").addEventListener("click", startNewRide);
+      document.getElementById("btn-start-mute").addEventListener("click", () => SoundEngine.toggleMute());
+      document.getElementById("btn-mute").addEventListener("click", () => SoundEngine.toggleMute());
+      document.getElementById("btn-pause").addEventListener("click", pauseRide);
+      document.getElementById("btn-resume").addEventListener("click", resumeRide);
+      document.getElementById("btn-pause-restart").addEventListener("click", startNewRide);
+      document.getElementById("btn-win-retry").addEventListener("click", handleRetryWithInterstitial);
+      document.getElementById("btn-over-retry").addEventListener("click", handleRetryWithInterstitial);
+      document.getElementById("btn-reward-continue").addEventListener("click", handleRewardedRevive);
+
+      // Optional keyboard controls for desktop testing
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (gameScreen === "PLAYING") {
+            e.preventDefault();
+            pauseRide();
+          } else if (gameScreen === "PAUSED") {
+            e.preventDefault();
+            resumeRide();
+          }
+          return;
+        }
+
+        if (gameScreen !== "PLAYING") return;
+
+        if (e.code === "ArrowLeft" || e.code === "KeyA") {
+          e.preventDefault();
+          input.left = true;
+        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+          e.preventDefault();
+          input.right = true;
+        } else if (e.code === "Space") {
+          e.preventDefault();
+          if (!e.repeat) input.jumpQueued = true;
+        } else if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+          e.preventDefault();
+          input.gallopHeld = true;
+        } else if ((e.code === "ArrowUp" || e.code === "KeyW") && input.paceStepCooldown <= 0) {
+          e.preventDefault();
+          input.paceStepCooldown = 0.22;
+          stepPace(1);
+        } else if ((e.code === "ArrowDown" || e.code === "KeyS") && input.paceStepCooldown <= 0) {
+          e.preventDefault();
+          input.paceStepCooldown = 0.22;
+          stepPace(-1);
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "ArrowLeft" || e.code === "KeyA") {
+          input.left = false;
+        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+          input.right = false;
+        } else if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+          input.gallopHeld = false;
+        }
+      });
+
+      window.addEventListener("blur", clearHeldInputs);
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 120));
+
+      // ---------------------------------------------------------------------
+      // 10. MAIN ANIMATION FRAME LOOP
+      // ---------------------------------------------------------------------
+      let lastTimestamp = 0;
+
+      function mainLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const rawDt = (timestamp - lastTimestamp) / 1000;
+        lastTimestamp = timestamp;
+        const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+        if (gameScreen === "PLAYING") {
+          updateGameplay(dt);
+          syncHUD();
+        }
+
+        renderScene();
+        requestAnimationFrame(mainLoop);
+      }
+
+      // Initialize
+      resizeCanvas();
+      updateMuteUI();
+      AdManager.init();
+      entities = buildCourseEntities();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>
